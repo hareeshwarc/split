@@ -3,7 +3,7 @@
 -- All money is stored as BIGINT minor units (paise). Never floats.
 -- ════════════════════════════════════════════════════════════════════
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ── Tables ──────────────────────────────────────────────────────────
 
@@ -19,7 +19,7 @@ create table public.users (
 create table public.groups (
   id             uuid primary key default gen_random_uuid(),
   name           text not null check (char_length(name) between 1 and 80),
-  invite_code    text not null unique default encode(gen_random_bytes(9), 'hex'),
+  invite_code    text not null unique default encode(extensions.gen_random_bytes(9), 'hex'),
   simplify_debts boolean not null default true,
   created_by     uuid not null default auth.uid() references public.users (id),
   created_at     timestamptz not null default now()
@@ -191,7 +191,7 @@ begin
   if not exists (select 1 from group_members where group_id = p_group_id and user_id = auth.uid() and role = 'admin') then
     raise exception 'only admins can rotate invite links';
   end if;
-  update groups set invite_code = encode(gen_random_bytes(9), 'hex') where id = p_group_id returning invite_code into code;
+  update groups set invite_code = encode(extensions.gen_random_bytes(9), 'hex') where id = p_group_id returning invite_code into code;
   return code;
 end $$;
 
@@ -350,6 +350,14 @@ create policy settlements_delete on public.settlements for delete to authenticat
 -- push subscriptions: your own only
 create policy push_own on public.push_subscriptions for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Explicit grants (projects may not auto-expose new tables). RLS still applies to every row.
+grant usage on schema public to authenticated;
+grant select, update, delete on public.users, public.groups, public.group_members,
+  public.expenses, public.expense_splits, public.settlements to authenticated;
+grant insert on public.settlements to authenticated;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+grant execute on function public.is_group_member, public.shares_group_with, public.try_uuid to authenticated;
 
 -- Lock down direct table writes that must go through RPCs
 revoke insert, update on public.expenses, public.expense_splits from authenticated, anon;
