@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import 'konsta/react/theme.css';
+
+/* ── Native-feel globals ─────────────────────────────────────────── */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior-y: contain; /* no pull-to-refresh / rubber-band on the shell */
+  touch-action: manipulation; /* no double-tap zoom delay */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* UI chrome should not be selectable like a web page */
+.chrome,
+nav,
+header,
+button,
+[role='tab'],
+.k-ios .navbar,
+.k-material .navbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS Safari zooms into inputs under 16px — never let that happen */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em) !important;
+}
+
+/* iOS grouped background */
+.k-ios .page-bg {
+  background: #f2f2f7;
+}
+.dark .k-ios .page-bg,
+.k-ios.dark .page-bg {
+  background: #000;
+}
+
+/* Translucent iOS tab bar / nav bar */
+.ios-blur {
+  background: rgb(249 249 249 / 0.78) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.dark .ios-blur {
+  background: rgb(22 22 23 / 0.78) !important;
+}
+
+/* Hide scrollbar on horizontal chip rows */
+.chip-row {
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
