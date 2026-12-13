@@ -11,7 +11,7 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 // SPA: serve the app shell for every in-app navigation (works offline).
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/auth\//] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/auth\//, /\.html$/] }));
 
 // ── Web Push ──────────────────────────────────────────────────────
 self.addEventListener('push', (event) => {
