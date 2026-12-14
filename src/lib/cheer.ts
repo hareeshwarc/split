@@ -37,7 +37,7 @@ export const PHRASES: Record<CheerEvent, Phrase[]> = {
   edit: [
     K('Sari maadide, guru', 'fixed it, boss'),
     T('Correct chesa, ra', 'corrected it, buddy'),
-    K('Ee sala lekka correct', 'this time the maths is right'),
+    K('Ee sala lekka correct', 'this time the math is right'),
   ],
   settle: [
     K('Lekka chukta, maga!', 'accounts settled, buddy'),
