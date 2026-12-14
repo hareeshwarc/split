@@ -26,13 +26,13 @@ export function PaidByPicker({ people, value, onChange }: { people: Person[]; va
     <>
       <button
         type="button"
-        className="goa-lagoon chrome mx-4 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl px-4 py-3 text-left active:opacity-70"
+        className="goa-lagoon chrome mx-4 mt-3 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl px-4 py-3 text-left active:opacity-70"
         onClick={() => setOpen(true)}
       >
         <Avatar user={current?.user} size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-medium uppercase tracking-wide opacity-60">Paid by</span>
-          <span className="block truncate text-[17px] font-semibold">{current?.label ?? 'Choose'}</span>
+          <span className="block truncate text-[17px] font-semibold">{current?.label ?? 'Choose who paid'}</span>
+          <span className="block text-xs opacity-60">Tap to pick someone else</span>
         </span>
         <span className="text-sm font-medium text-primary">Change</span>
       </button>
@@ -81,7 +81,7 @@ export function PeoplePicker({ people, selected, onChange }: { people: Person[];
     onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   };
   return (
-    <div className="chrome grid grid-cols-5 gap-x-1 gap-y-4 px-3 pt-1">
+    <div className="chrome mt-3 grid grid-cols-5 gap-x-1 gap-y-4 px-3">
       <button
         type="button"
         className="flex flex-col items-center gap-1.5 active:opacity-60"
@@ -124,7 +124,7 @@ export function PeoplePicker({ people, selected, onChange }: { people: Person[];
 
 export function CategoryPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   return (
-    <div className="chrome flex flex-wrap gap-2 px-4">
+    <div className="chrome mt-3 flex flex-wrap gap-2 px-4">
       {CATEGORIES.map((c) => {
         const on = c.id === value;
         return (
