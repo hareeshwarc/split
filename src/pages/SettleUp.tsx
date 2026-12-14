@@ -85,6 +85,17 @@ export function SettleUpPage() {
         left={<NavbarBackLink showText={theme === 'ios'} text="Back" onClick={() => navigate(-1)} />}
         bgClassName={theme === 'ios' ? 'ios-blur' : undefined}
       />
+      {!people.get(me)?.upi_id && debts.some((d) => d.to === me) && (
+        <button
+          className="goa-sunset mx-4 mt-4 block w-[calc(100%-2rem)] rounded-2xl px-4 py-3 text-left active:opacity-80"
+          onClick={() => navigate('/settings')}
+        >
+          <span className="relative z-10 block font-semibold">Get paid back in one tap 💸</span>
+          <span className="relative z-10 block text-sm text-white/90">
+            Add your UPI ID so friends see a “Pay with UPI” button. Takes 10 seconds with a QR screenshot →
+          </span>
+        </button>
+      )}
       {debts.length === 0 && (
         <Block className="text-center">
           <BeachVignette size={180} variant="hammock" />

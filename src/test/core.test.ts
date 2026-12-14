@@ -170,3 +170,23 @@ describe('upi', () => {
     );
   });
 });
+
+import { extractUpiId, isValidUpiId as validUpi } from '../lib/upi';
+
+describe('extractUpiId', () => {
+  it('reads the pa= field from a UPI QR payload', () => {
+    expect(extractUpiId('upi://pay?pa=Rahul.Naik@okaxis&pn=Rahul%20Naik&mc=0000&mode=02')).toBe('rahul.naik@okaxis');
+  });
+  it('decodes percent-encoded IDs and accepts bare IDs', () => {
+    expect(extractUpiId('upi://pay?pn=X&pa=priya%40ybl')).toBe('priya@ybl');
+    expect(extractUpiId('  karthik@oksbi ')).toBe('karthik@oksbi');
+  });
+  it('rejects things that are not UPI IDs', () => {
+    expect(extractUpiId('https://example.com')).toBeNull();
+    expect(extractUpiId('hello')).toBeNull();
+  });
+  it('accepts the longest allowed local part', () => {
+    expect(validUpi('a'.repeat(255) + '@ybl')).toBe(true);
+    expect(validUpi('a'.repeat(256) + '@ybl')).toBe(false);
+  });
+});

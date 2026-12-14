@@ -15,7 +15,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { deny
 
 // ── Web Push ──────────────────────────────────────────────────────
 self.addEventListener('push', (event) => {
-  let data: { title?: string; body?: string; url?: string } = {};
+  let data: { title?: string; body?: string; url?: string; tag?: string } = {};
   try {
     data = event.data?.json() ?? {};
   } catch {
@@ -26,9 +26,12 @@ self.addEventListener('push', (event) => {
       body: data.body ?? 'New activity in your group',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: data.url,
+      // One notification per group, but re-alert (sound/vibrate) for each new update.
+      tag: data.tag ?? data.url,
+      renotify: Boolean(data.tag ?? data.url), // renotify without a tag throws
+      timestamp: Date.now(),
       data: { url: data.url ?? '/' },
-    }),
+    } as NotificationOptions),
   );
 });
 

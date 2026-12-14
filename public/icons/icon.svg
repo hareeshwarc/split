@@ -1,24 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath><g clip-path="url(#r)">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffb547"/>
-      <stop offset="0.55" stop-color="#f2643f"/>
+      <stop offset="0" stop-color="#ffc35a"/>
+      <stop offset="0.5" stop-color="#f7733f"/>
       <stop offset="1" stop-color="#d9487a"/>
     </linearGradient>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2bb3c0"/>
-      <stop offset="1" stop-color="#0e7f8e"/>
+      <stop offset="1" stop-color="#0a6a78"/>
     </linearGradient>
-    <clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4c2" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff4c2" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <g clip-path="url(#c)">
-    <rect width="512" height="512" fill="url(#sky)"/>
-    <circle cx="256" cy="330" r="130" fill="#ffe08a" opacity="0.95"/>
-    <rect y="350" width="512" height="162" fill="url(#sea)"/>
-    <path d="M0 372 q32 -14 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 V398 H0Z" fill="#fff" opacity="0.35"/>
-    <path d="M0 422 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 V446 H0Z" fill="#fff" opacity="0.25"/>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="338" r="190" fill="url(#glow)"/>
+  <circle cx="256" cy="338" r="118" fill="#ffe08a"/>
+  <rect y="338" width="512" height="174" fill="url(#sea)"/>
+  <rect x="196" y="352" width="120" height="7" rx="3.5" fill="#ffe08a" opacity="0.7"/>
+  <rect x="218" y="372" width="76" height="6" rx="3" fill="#ffe08a" opacity="0.5"/>
+  <rect x="236" y="390" width="40" height="5" rx="2.5" fill="#ffe08a" opacity="0.35"/>
+  <path d="M0 420 q32 -12 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 V440 H0Z" fill="#fff" opacity="0.22"/>
+  <!-- palm silhouette, bottom-left -->
+  <g fill="#3b1f2b" opacity="0.92">
+    <path d="M58 512 C66 448 84 392 118 344 L128 350 C98 398 84 452 80 512 Z"/>
+    <g transform="translate(122 344)">
+      <path d="M0 0 C24 -30 70 -40 112 -18 C78 -22 46 -14 0 0 Z"/>
+      <path d="M0 0 C30 -10 76 2 100 36 C70 14 40 6 0 0 Z"/>
+      <path d="M0 0 C-6 -36 18 -76 58 -92 C34 -66 18 -38 0 0 Z"/>
+      <path d="M0 0 C-30 -24 -78 -22 -108 6 C-72 -6 -40 -6 0 0 Z"/>
+      <path d="M0 0 C-22 6 -56 32 -64 74 C-44 40 -24 22 0 0 Z"/>
+    </g>
   </g>
-  <g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M184 120h152M184 178h152M240 120c60 0 60 116 0 116h-56l118 88"/>
+  <!-- ₹ -->
+  <g fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M190 112h150M190 170h150M248 112c64 0 64 118 0 118h-58l124 92"/>
   </g>
-</svg>
+</g></svg>

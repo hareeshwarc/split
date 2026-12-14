@@ -17,6 +17,7 @@ import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { ImportPage } from './pages/Import';
 import { CheerToast } from './components/CheerToast';
+import { syncPush } from './lib/push';
 
 export function AppShell() {
   const theme = useTheme();
@@ -38,6 +39,9 @@ export function AppShell() {
 
 function Routed() {
   const { session, loading } = useAuth();
+  useEffect(() => {
+    if (session) syncPush();
+  }, [session]);
   const navigate = useNavigate();
 
   if (!isConfigured) {
