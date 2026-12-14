@@ -3,7 +3,7 @@ import type { User } from '../types';
 const PALETTE = ['#FF9F0A', '#30D158', '#64D2FF', '#BF5AF2', '#FF375F', '#5E5CE6', '#FFD60A', '#0A84FF'];
 
 export function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name.trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w));
   return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
