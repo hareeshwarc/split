@@ -103,7 +103,7 @@ export function GroupPage() {
         </>
       ) : (
         <>
-          <BeachScene height={120} className="-mt-px">
+          <BeachScene height={120} header className="-mt-px">
             <div className="flex h-full items-start gap-3 px-4 pt-3">
               <GroupTile seed={group.id} size={44} />
               <div className="min-w-0 pt-0.5">

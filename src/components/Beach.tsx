@@ -106,10 +106,10 @@ function Shell({ x, y, night }: { x: number; y: number } & Mood) {
   );
 }
 
-function SkyBodies({ w, night }: { w: number } & Mood) {
+function SkyBodies({ w, night, sunX = 0.8 }: { w: number; sunX?: number } & Mood) {
   const gid = useId().replace(/:/g, '');
   if (night) {
-    const mx = w * 0.78;
+    const mx = w * (sunX - 0.02);
     const stars = [
       [0.08, 18], [0.18, 40], [0.27, 14], [0.4, 30], [0.52, 12], [0.6, 46], [0.7, 22], [0.9, 34], [0.95, 12], [0.33, 54],
     ];
@@ -137,8 +137,8 @@ function SkyBodies({ w, night }: { w: number } & Mood) {
           <stop offset="1" stopColor="#fff2b0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx={w * 0.8} cy={48} r={46} fill={`url(#${gid})`} />
-      <circle cx={w * 0.8} cy={48} r={19} fill="#ffd45c" />
+      <circle cx={w * sunX} cy={48} r={46} fill={`url(#${gid})`} />
+      <circle cx={w * sunX} cy={48} r={19} fill="#ffd45c" />
       <g fill="#fff" opacity={0.9}>
         <ellipse cx={w * 0.2} cy={36} rx={22} ry={7} />
         <ellipse cx={w * 0.2 + 14} cy={31} rx={12} ry={7} />
@@ -168,8 +168,9 @@ const wavePath = (w: number, y: number, amp: number, len: number, bottom: number
 /**
  * Full beach panorama. `height` is the rendered height in px; the scene
  * stretches to any width and keeps its details anchored to the edges.
+ * `header` keeps the top-left clear for a title: palms move to the right.
  */
-export function BeachScene({ height = 220, className = '', children }: { height?: number; className?: string; children?: ReactNode }) {
+export function BeachScene({ height = 220, className = '', header = false, children }: { height?: number; className?: string; header?: boolean; children?: ReactNode }) {
   const night = useDarkMode();
   const ids = useId().replace(/:/g, '');
   const W = 400;
@@ -197,7 +198,7 @@ export function BeachScene({ height = 220, className = '', children }: { height?
         </defs>
 
         <rect width={W} height={H} fill={`url(#${ids}sky)`} />
-        <SkyBodies w={W} night={night} />
+        <SkyBodies w={W} night={night} sunX={header ? 0.62 : 0.8} />
 
         {/* Headland on the horizon */}
         <path d="M-10,140 C30,122 70,118 110,132 C125,137 140,139 150,140 Z" fill={night ? '#0e2a2a' : '#5aa58a'} opacity={0.85} />
@@ -219,10 +220,20 @@ export function BeachScene({ height = 220, className = '', children }: { height?
         <path d={`M-10,198 C60,187 130,193 200,189 C280,185 340,192 410,187 L410,${H} L-10,${H} Z`} fill={`url(#${ids}sand)`} />
 
         {/* Beach life */}
-        <Palm x={34} y={236} s={1.05} night={night} />
-        <Palm x={78} y={232} s={0.72} flip night={night} />
-        <Umbrella x={292} y={226} s={0.95} tilt={-8} night={night} />
-        <Umbrella x={350} y={232} s={0.7} tilt={10} stripe="#0e7f8e" night={night} />
+        {header ? (
+          <>
+            <Palm x={W - 30} y={238} s={0.95} flip night={night} />
+            <Palm x={W - 72} y={234} s={0.62} night={night} />
+            <Umbrella x={262} y={230} s={0.8} tilt={-8} night={night} />
+          </>
+        ) : (
+          <>
+            <Palm x={34} y={236} s={1.05} night={night} />
+            <Palm x={78} y={232} s={0.72} flip night={night} />
+            <Umbrella x={292} y={226} s={0.95} tilt={-8} night={night} />
+            <Umbrella x={350} y={232} s={0.7} tilt={10} stripe="#0e7f8e" night={night} />
+          </>
+        )}
         {/* Beach towel */}
         <g transform="translate(232 224) rotate(-6)">
           <rect x={-22} y={-6} width={44} height={12} rx={2} fill={night ? '#3d5566' : '#2bb3c0'} />

@@ -42,7 +42,7 @@ export function GroupsPage() {
 
   return (
     <Page className="pb-28">
-      <BeachScene height={230}>
+      <BeachScene height={230} header>
         <div className="flex items-start justify-between px-5 pt-safe-4">
           <div>
             <p className="goa-display text-[13px] font-semibold uppercase tracking-wider text-[#0b4f59]/70 dark:text-white/60">Susegad</p>
