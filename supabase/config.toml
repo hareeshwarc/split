@@ -15,3 +15,8 @@ verify_jwt = true
 
 [functions.notify]
 verify_jwt = true
+
+# Google is the only way in: email/password sign-up and log-in are off
+# (matches the hosted project's Email provider = Disabled).
+[auth.email]
+enable_signup = false
