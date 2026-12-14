@@ -9,7 +9,7 @@ import { deleteExpense, deleteSettlement, searchExpenses, signedReceiptUrl } fro
 import { formatPaise } from '../lib/money';
 import { haptic, useTheme } from '../lib/platform';
 import { firstName } from '../components/Avatar';
-import { BeachScene, BeachVignette, GroupTile, SunsetDecor } from '../components/Beach';
+import { BeachScene, BeachVignette, SunsetDecor } from '../components/Beach';
 import { ExpenseRow } from '../components/ExpenseRow';
 import { IconCamera, IconClose, IconPlus, IconSettings, IconSparkle } from '../components/Icons';
 import { SwipeSheet } from '../components/SwipeSheet';
@@ -103,18 +103,7 @@ export function GroupPage() {
         </>
       ) : (
         <>
-          <BeachScene height={120} header className="-mt-px">
-            <div className="flex h-full items-start gap-3 px-4 pt-3">
-              <GroupTile seed={group.id} size={44} />
-              <div className="min-w-0 pt-0.5">
-                <div className="goa-display truncate text-lg font-bold text-[#0b4f59] dark:text-white">{group.name}</div>
-                <div className="text-xs font-medium text-[#0b4f59]/70 dark:text-white/60">
-                  {data.members.map((m) => name(m.user_id)).slice(0, 4).join(', ')}
-                  {data.members.length > 4 ? ` +${data.members.length - 4}` : ''}
-                </div>
-              </div>
-            </div>
-          </BeachScene>
+          <BeachScene height={110} header className="-mt-px" />
 
           {/* Natural-language quick add */}
           <form
