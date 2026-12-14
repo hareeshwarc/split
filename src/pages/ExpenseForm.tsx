@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  Block, BlockTitle, Button, Chip, Link, List, ListInput, ListItem, Navbar, NavbarBackLink, Page, Preloader, Segmented, SegmentedButton, Toast,
+  Block, BlockTitle, Button, Link, List, ListInput, Navbar, NavbarBackLink, Page, Preloader, Segmented, SegmentedButton, Toast,
 } from 'konsta/react';
+import { CategoryPicker, ExactPanel, ItemsPanel, PaidByPicker, PeoplePicker, PercentPanel, SharesPanel } from '../components/SplitPickers';
+import { receiptTitle } from '../lib/receiptTitle';
 import { useAuth } from '../hooks/useAuth';
 import { useGroup } from '../hooks/useGroup';
 import { parseReceipt, saveExpense, uploadReceipt } from '../lib/api';
@@ -11,17 +13,17 @@ import { formatPaise, paiseToDecimal, parsePaise } from '../lib/money';
 import { haptic, useTheme } from '../lib/platform';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { computeSplits } from '../lib/splits';
-import { Avatar, firstName } from '../components/Avatar';
+import { firstName } from '../components/Avatar';
 import { IconCamera, IconCheck } from '../components/Icons';
-import { CATEGORIES, type ReceiptItem, type SplitType } from '../types';
+import { normalizeCategory, type ReceiptItem, type SplitType } from '../types';
 import { cheer } from '../lib/cheer';
 
 const MODES: { id: SplitType; label: string }[] = [
-  { id: 'equal', label: '=' },
-  { id: 'exact', label: '₹' },
+  { id: 'equal', label: 'Equal' },
   { id: 'percent', label: '%' },
   { id: 'shares', label: 'Shares' },
   { id: 'itemized', label: 'Items' },
+  { id: 'exact', label: '₹' },
 ];
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
@@ -65,7 +67,7 @@ export function ExpenseFormPage() {
     if (editing) {
       setTitle(editing.title);
       setAmount(paiseToDecimal(editing.amount_paise));
-      setCategory(editing.category);
+      setCategory(normalizeCategory(editing.category));
       setDate(editing.expense_date);
       setPaidBy(editing.paid_by);
       setParticipants(editing.expense_splits.map((s) => s.user_id));
@@ -101,15 +103,23 @@ export function ExpenseFormPage() {
       setReceipt({ blob, preview: URL.createObjectURL(blob) });
       const parsed = await parseReceipt(await blobToBase64(blob), blob.type);
       if (parsed.total_amount != null) setAmount(paiseToDecimal(parsePaise(parsed.total_amount) ?? 0));
-      if (parsed.merchant) setTitle((t) => t || parsed.merchant!);
+      const cat = normalizeCategory(parsed.category);
+      const auto = receiptTitle({ ...parsed, category: cat });
+      if (auto) setTitle((t) => (t && t !== 'Fuel' ? t : auto));
       if (parsed.date) setDate(parsed.date);
-      setCategory(parsed.category || 'general');
-      setReceiptText([parsed.merchant, parsed.raw_text].filter(Boolean).join('\n'));
+      setCategory(cat);
+      setReceiptText([parsed.merchant, parsed.location, parsed.raw_text].filter(Boolean).join('\n'));
       const li = parsed.line_items
         .map((i) => ({ name: i.name, quantity: i.quantity, amount_paise: parsePaise(i.amount) ?? 0, claimed_by: [] as string[] }))
         .filter((i) => i.amount_paise > 0);
       setItems(li);
-      setToast(li.length ? `Read ${li.length} items — tap “Items” to split by what each person had` : 'Receipt scanned');
+      setToast(
+        cat === 'fuel'
+          ? `⛽ ${auto || 'Fuel'} — ready to split`
+          : li.length
+            ? `Read ${li.length} items. Tap “Items” to split by what each person had`
+            : 'Receipt scanned',
+      );
     } catch (e) {
       setToast(`Couldn't read receipt: ${(e as Error).message}. You can still fill it in.`);
     } finally {
@@ -124,16 +134,23 @@ export function ExpenseFormPage() {
     for (const [k, v] of Object.entries(values)) {
       vals[k] = mode === 'exact' ? parsePaise(v) ?? 0 : Number(v) || 0;
     }
+    // Shares start at 1 each until changed (matches what the pie shows).
+    if (mode === 'shares') for (const u of participants) if (values[u] === undefined) vals[u] = 1;
     return computeSplits({ type: mode, total, participants, values: vals, items });
   }, [mode, total, participants, values, items]);
 
-  const toggle = (uid: string) => {
+  // Fuel needs no description: an empty title saves as "Fuel".
+  const finalTitle = title.trim() || (category === 'fuel' ? 'Fuel' : '');
+  const people = members.map((m) => ({ id: m.user_id, user: m.user, label: name(m.user_id) }));
+  const chosen = people.filter((p) => participants.includes(p.id));
+  const switchMode = (m: SplitType) => {
     haptic();
-    setParticipants((p) => (p.includes(uid) ? p.filter((x) => x !== uid) : [...p, uid]));
+    if (m !== mode) setValues({});
+    setMode(m);
   };
 
   const save = async () => {
-    if (!split.ok || !title.trim() || !groupId) return;
+    if (!split.ok || !finalTitle || !groupId) return;
     setSaving(true);
     try {
       const receipt_path = receipt ? await uploadReceipt(groupId, id, receipt.blob) : undefined;
@@ -142,7 +159,7 @@ export function ExpenseFormPage() {
         group_id: groupId,
         paid_by: paidBy,
         amount_paise: total,
-        title: title.trim(),
+        title: finalTitle,
         category,
         expense_date: date,
         splits: split.splits,
@@ -161,7 +178,7 @@ export function ExpenseFormPage() {
 
   if (!data) return <Page className="flex items-center justify-center"><Preloader /></Page>;
 
-  const canSave = split.ok && title.trim().length > 0 && !saving && !scanning;
+  const canSave = split.ok && finalTitle.length > 0 && !saving && !scanning;
 
   return (
     <Page className="pb-safe-8">
@@ -203,7 +220,7 @@ export function ExpenseFormPage() {
         <ListInput
           label="Description"
           type="text"
-          placeholder="Dinner at Truffles"
+          placeholder={category === 'fuel' ? 'Fuel (optional: pump & place)' : 'Dinner at Curlies'}
           value={title}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
         />
@@ -217,90 +234,43 @@ export function ExpenseFormPage() {
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(e.target.value.replace(/[^\d.,]/g, ''))}
         />
         <ListInput label="Date" type="date" value={date} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)} />
-        <ListInput label="Category" type="select" dropdown value={category} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>
-          ))}
-        </ListInput>
       </List>
 
-      <BlockTitle>Paid by</BlockTitle>
-      <div className="chip-row chrome flex gap-2 overflow-x-auto px-4">
-        {members.map((m) => (
-          <Chip key={m.user_id} outline={paidBy !== m.user_id} onClick={() => { haptic(); setPaidBy(m.user_id); }} className="cursor-pointer" media={<Avatar user={m.user} size={22} />}>
-            {name(m.user_id)}
-          </Chip>
-        ))}
-      </div>
+      <BlockTitle>Category</BlockTitle>
+      <CategoryPicker value={category} onChange={setCategory} />
 
-      <BlockTitle>Split between</BlockTitle>
-      <div className="chip-row chrome flex gap-2 overflow-x-auto px-4">
-        {members.map((m) => (
-          <Chip key={m.user_id} outline={!participants.includes(m.user_id)} onClick={() => toggle(m.user_id)} className="cursor-pointer" media={<Avatar user={m.user} size={22} />}>
-            {name(m.user_id)}
-          </Chip>
-        ))}
-      </div>
+      <BlockTitle className="!mt-7">Paid by</BlockTitle>
+      <PaidByPicker people={people} value={paidBy} onChange={setPaidBy} />
 
-      <Block className="chrome">
+      <BlockTitle className="!mt-7">
+        Split between <span className="ml-1 font-normal normal-case opacity-60">{participants.length} of {people.length}</span>
+      </BlockTitle>
+      <PeoplePicker people={people} selected={participants} onChange={setParticipants} />
+
+      <Block className="chrome !mt-6">
         <Segmented strong rounded={theme === 'material'}>
           {MODES.map((m) => (
-            <SegmentedButton key={m.id} active={mode === m.id} onClick={() => setMode(m.id)} disabled={m.id === 'itemized' && items.length === 0}>
+            <SegmentedButton key={m.id} active={mode === m.id} onClick={() => switchMode(m.id)}>
               {m.label}
             </SegmentedButton>
           ))}
         </Segmented>
       </Block>
 
-      {mode === 'itemized' ? (
-        <>
-          <BlockTitle>Tap who had each item</BlockTitle>
-          <List strong inset dividers>
-            {items.map((it, i) => (
-              <ListItem
-                key={i}
-                title={it.name}
-                after={<span className="tabular">{formatPaise(it.amount_paise)}</span>}
-                footer={
-                  <div className="chip-row mt-1 flex flex-wrap gap-1.5">
-                    {participants.map((uid) => {
-                      const on = it.claimed_by.includes(uid);
-                      return (
-                        <Chip
-                          key={uid}
-                          outline={!on}
-                          className="cursor-pointer text-xs"
-                          onClick={() => {
-                            haptic();
-                            setItems((xs) => xs.map((x, j) => (j !== i ? x : { ...x, claimed_by: on ? x.claimed_by.filter((u) => u !== uid) : [...x.claimed_by, uid] })));
-                          }}
-                        >
-                          {name(uid)}
-                        </Chip>
-                      );
-                    })}
-                  </div>
-                }
-              />
-            ))}
-          </List>
-          <Block className="text-sm opacity-60">Unclaimed items are shared by everyone. Tax and service charge are spread in proportion.</Block>
-        </>
-      ) : mode !== 'equal' ? (
-        <List strong inset>
-          {participants.map((uid) => (
-            <ListInput
-              key={uid}
-              label={name(uid)}
-              type="text"
-              inputMode="decimal"
-              placeholder={mode === 'exact' ? '0.00' : mode === 'percent' ? '0 %' : '1'}
-              value={values[uid] ?? ''}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [uid]: e.target.value }))}
-            />
-          ))}
-        </List>
-      ) : null}
+      {mode === 'percent' && <PercentPanel people={chosen} values={values} onChange={setValues} total={total} />}
+      {mode === 'shares' && <SharesPanel people={chosen} values={values} onChange={setValues} total={total} />}
+      {mode === 'exact' && <ExactPanel people={chosen} values={values} onChange={setValues} total={total} />}
+      {mode === 'itemized' && (
+        <ItemsPanel
+          people={chosen}
+          items={items}
+          onChange={setItems}
+          total={total}
+          scanning={scanning}
+          onScan={() => camera.current?.click()}
+          onUseItemsTotal={(p) => setAmount(paiseToDecimal(p))}
+        />
+      )}
 
       {/* Live preview of who owes what */}
       <Block strong inset className="tabular text-[15px]">

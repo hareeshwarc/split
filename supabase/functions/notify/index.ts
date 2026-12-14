@@ -52,16 +52,41 @@ Deno.serve(async (req) => {
 
   const { data: subs } = await admin.from('push_subscriptions').select('*').in('user_id', recipients);
   const who = actor?.name?.split(' ')[0] || 'Someone';
-  const payload = JSON.stringify(
-    kind === 'expense'
-      ? { title: group?.name ?? 'Split', body: `${who} added “${row.title}” · ${rupees(row.amount_paise)}`, url: `/g/${row.group_id}` }
-      : { title: group?.name ?? 'Split', body: `${who} recorded a ${rupees(row.amount_paise)} settlement`, url: `/g/${row.group_id}` },
-  );
+  const title = group?.name ?? 'Split';
+  const url = `/g/${row.group_id}`;
 
-  return json(req, await sendAll(admin, subs ?? [], payload));
+  // Personal line for each recipient: their share of an expense, or whether a payment was to them.
+  const shares = new Map<string, number>();
+  if (kind === 'expense') {
+    const { data: splits } = await admin.from('expense_splits').select('user_id, owed_paise').eq('expense_id', row.id);
+    for (const sp of splits ?? []) shares.set(sp.user_id, sp.owed_paise);
+  }
+  const { data: names } = kind === 'settlement'
+    ? await admin.from('users').select('id, name').in('id', [row.from_user, row.to_user])
+    : { data: [] };
+  const first = (id: string) => (names ?? []).find((n: { id: string }) => n.id === id)?.name?.split(' ')[0] || 'someone';
+
+  const payloadFor = (uid: string) => {
+    if (kind === 'expense') {
+      const mine = shares.get(uid);
+      const tail = mine ? ` · your share ${rupees(mine)}` : row.paid_by === uid ? ' · you paid' : ' · not part of your share';
+      return JSON.stringify({ title, body: `${who} added “${row.title}” ${rupees(row.amount_paise)}${tail}`, url });
+    }
+    const body = row.to_user === uid
+      ? `${first(row.from_user)} paid you ${rupees(row.amount_paise)} 🎉`
+      : row.from_user === uid
+        ? `${who} recorded that you paid ${first(row.to_user)} ${rupees(row.amount_paise)}`
+        : `${first(row.from_user)} paid ${first(row.to_user)} ${rupees(row.amount_paise)}`;
+    return JSON.stringify({ title, body, url });
+  };
+
+  const results = await Promise.all(
+    recipients.map((uid) => sendAll(admin, (subs ?? []).filter((s: { user_id: string }) => s.user_id === uid), payloadFor(uid))),
+  );
+  return json(req, results.reduce((a, r) => ({ sent: a.sent + r.sent, failed: a.failed + r.failed, devices: a.devices + r.devices }), { sent: 0, failed: 0, devices: 0 }));
 });
 
-type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
+type Sub = { id: string; user_id?: string; endpoint: string; p256dh: string; auth: string };
 
 // deno-lint-ignore no-explicit-any
 async function sendAll(admin: any, subs: Sub[], payload: string) {

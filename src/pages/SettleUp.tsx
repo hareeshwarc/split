@@ -4,7 +4,7 @@ import { Block, BlockTitle, Button, Dialog, DialogButton, List, ListItem, Navbar
 import { BeachVignette } from '../components/Beach';
 import { useAuth } from '../hooks/useAuth';
 import { useGroup } from '../hooks/useGroup';
-import { recordSettlement } from '../lib/api';
+import { recordSettlement, remindGroup } from '../lib/api';
 import { formatPaise } from '../lib/money';
 import { haptic, useTheme } from '../lib/platform';
 import { upiLink } from '../lib/upi';
@@ -21,6 +21,7 @@ export function SettleUpPage() {
   const { data, derived } = useGroup(groupId);
   const [confirm, setConfirm] = useState<{ t: Transfer; method: Settlement['method'] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [nudge, setNudge] = useState<string | null>(null);
 
   if (!data || !derived) return <Page className="flex items-center justify-center"><Preloader /></Page>;
   const { people, debts } = derived;
@@ -52,6 +53,24 @@ export function SettleUpPage() {
       alert((e as Error).message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const remindAll = async () => {
+    haptic();
+    setNudge('Sending…');
+    try {
+      const r = await remindGroup(data.group.id);
+      setNudge(
+        r.cooldown_minutes
+          ? `Someone already sent reminders recently. You can send again in ${Math.ceil(r.cooldown_minutes / 60)} h.`
+          : r.sent
+            ? `Split nudged ${r.sent} ${r.sent === 1 ? 'person' : 'people'} with a UPI link. The message comes from Split, not you. 🌴`
+            : 'Nobody who owes has notifications on yet. Share the group link and ask them to turn notifications on in Settings.',
+      );
+      if (r.sent) cheer('invite');
+    } catch (e) {
+      setNudge((e as Error).message);
     }
   };
 
@@ -117,6 +136,20 @@ export function SettleUpPage() {
           <BlockTitle>Others in the group</BlockTitle>
           <List strong inset dividers>{others.map((t) => <Row key={t.from + t.to} t={t} />)}</List>
         </>
+      )}
+
+      {debts.some((d) => d.from !== me) && (
+        <Block className="text-center">
+          <Button rounded tonal onClick={remindAll} className="mx-auto !w-auto px-5">
+            🔔 Remind everyone who owes
+          </Button>
+          <p className="mt-2 text-sm opacity-70">
+            {nudge ??
+              (data.group.reminder_days
+                ? `Split also reminds automatically every ${data.group.reminder_days === 1 ? 'day' : `${data.group.reminder_days} days`}. Change it in group settings.`
+                : 'Automatic reminders are off for this group. Turn them on in group settings.')}
+          </p>
+        </Block>
       )}
 
       <Dialog

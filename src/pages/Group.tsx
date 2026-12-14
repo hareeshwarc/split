@@ -11,6 +11,7 @@ import { haptic, useTheme } from '../lib/platform';
 import { firstName } from '../components/Avatar';
 import { BeachScene, BeachVignette, SunsetDecor } from '../components/Beach';
 import { ExpenseRow } from '../components/ExpenseRow';
+import { NotifyPrompt } from '../components/NotifyPrompt';
 import { IconCamera, IconClose, IconPlus, IconSettings, IconSparkle } from '../components/Icons';
 import { SwipeSheet } from '../components/SwipeSheet';
 import { ZoomImage } from '../components/ZoomImage';
@@ -168,6 +169,8 @@ export function GroupPage() {
             )}
             <SunsetDecor />
           </div>
+
+          <NotifyPrompt />
 
           {/* Filter chips */}
           <div className="chip-row chrome flex gap-2 overflow-x-auto px-4 pt-2">

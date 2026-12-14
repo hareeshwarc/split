@@ -1,17 +1,18 @@
 // Supabase Edge Function: extract structured expense data from a receipt photo with Gemini Flash.
 // Request:  POST { image_base64: string, mime_type?: 'image/webp' | 'image/jpeg' }  (Authorization: Bearer <user JWT>)
-// Response: { merchant, total_amount, date, category, line_items: [{ name, quantity, amount }], raw_text }
+// Response: { merchant, location, total_amount, date, category, line_items: [{ name, quantity, amount }], raw_text }
 //           Amounts are returned in rupees (decimal) exactly as printed; the client converts to paise.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders, json } from '../_shared/cors.ts';
 
 const MAX_BASE64_BYTES = 2_000_000; // ~1.5 MB image after decoding; client sends ~150–300 KB
-const CATEGORIES = ['food', 'groceries', 'transport', 'travel', 'rent', 'utilities', 'entertainment', 'shopping', 'health', 'general'];
+const CATEGORIES = ['food', 'fuel', 'stay', 'groceries', 'shopping', 'health', 'general'];
 
 const responseSchema = {
   type: 'OBJECT',
   properties: {
-    merchant: { type: 'STRING', nullable: true },
+    merchant: { type: 'STRING', nullable: true, description: 'Shop / restaurant / fuel station name as a person would say it, e.g. "HP Petrol Pump", "Ritz Classic"' },
+    location: { type: 'STRING', nullable: true, description: 'Short locality and town from the printed address, e.g. "Mapusa" or "Anjuna, Goa". No street numbers or PIN codes.' },
     total_amount: { type: 'NUMBER', nullable: true, description: 'Grand total actually payable, including tax and service charge' },
     date: { type: 'STRING', nullable: true, description: 'ISO date YYYY-MM-DD' },
     category: { type: 'STRING', enum: CATEGORIES },
@@ -34,7 +35,10 @@ const responseSchema = {
 
 const PROMPT = `You are a receipt parser for an Indian expense-splitting app.
 Extract the merchant name, the final payable total (after GST, service charge, round-off), the bill date,
-a category, every purchased line item with its line total, and the full raw text.
+a short location (locality/town), a category, every purchased line item with its line total, and the full raw text.
+Categories: food = restaurants, cafes, bars, shacks; fuel = petrol/diesel/CNG pumps and fuel stations;
+stay = hotels, Airbnb, homestays, villas; groceries = supermarkets, kirana, wine/liquor shops;
+shopping, health (pharmacy/clinic), general = anything else.
 Amounts are in Indian Rupees; return plain numbers without currency symbols or commas.
 Do not include tax, service charge, discount or round-off rows as line items.
 If something is unreadable, use null. Never invent items.`;
@@ -88,6 +92,7 @@ Deno.serve(async (req) => {
     const parsed = JSON.parse(text);
     return json(req, {
       merchant: typeof parsed.merchant === 'string' ? parsed.merchant.slice(0, 140) : null,
+      location: typeof parsed.location === 'string' && parsed.location.trim() ? parsed.location.trim().slice(0, 80) : null,
       total_amount: Number.isFinite(parsed.total_amount) ? parsed.total_amount : null,
       date: /^\d{4}-\d{2}-\d{2}$/.test(parsed.date ?? '') ? parsed.date : null,
       category: CATEGORIES.includes(parsed.category) ? parsed.category : 'general',

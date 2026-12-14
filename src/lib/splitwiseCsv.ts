@@ -92,13 +92,11 @@ export interface ImportPlan {
 }
 
 const CATEGORY_MAP: [RegExp, string][] = [
-  [/dining|food|restaurant|liquor|drink/i, 'food'],
+  [/liquor|alcohol|wine|beer/i, 'groceries'],
+  [/dining|food|restaurant|drink/i, 'food'],
   [/grocer/i, 'groceries'],
-  [/taxi|car|bus|train|fuel|gas|parking|transport/i, 'transport'],
-  [/plane|hotel|travel|lodging/i, 'travel'],
-  [/rent|mortgage/i, 'rent'],
-  [/electric|water|internet|phone|tv|utilit|heat|trash/i, 'utilities'],
-  [/movie|game|music|sport|entertain/i, 'entertainment'],
+  [/fuel|gas|petrol|diesel|car|parking|taxi|transport/i, 'fuel'],
+  [/hotel|lodging|rent|airbnb|stay|mortgage/i, 'stay'],
   [/cloth|gift|household|furniture|electronics|shopping/i, 'shopping'],
   [/medical|health|insurance/i, 'health'],
 ];

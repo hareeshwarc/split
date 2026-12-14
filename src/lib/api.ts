@@ -55,8 +55,15 @@ function normaliseExpense(e: Expense): Expense {
   };
 }
 
-export async function updateGroup(groupId: string, patch: Partial<Pick<Group, 'name' | 'simplify_debts'>>) {
+export async function updateGroup(groupId: string, patch: Partial<Pick<Group, 'name' | 'simplify_debts' | 'reminder_days'>>) {
   must(await supabase.from('groups').update(patch).eq('id', groupId).select().single());
+}
+
+/** Ask Split to nudge everyone in the group who owes money (sent from Split, not from you). */
+export async function remindGroup(groupId: string): Promise<{ sent: number; cooldown_minutes?: number }> {
+  const { data, error } = await supabase.functions.invoke('remind', { body: { group_id: groupId } });
+  if (error) throw new Error('Couldn’t send reminders right now. Try again in a bit.');
+  return data as { sent: number; cooldown_minutes?: number };
 }
 
 export async function rotateInvite(groupId: string): Promise<string> {

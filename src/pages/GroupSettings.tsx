@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BlockFooter, BlockTitle, Dialog, DialogButton, List, ListButton, ListInput, ListItem, Navbar, NavbarBackLink, Page, Preloader, Toggle } from 'konsta/react';
+import { BlockFooter, BlockTitle, Dialog, DialogButton, List, ListButton, ListInput, ListItem, Navbar, NavbarBackLink, Page, Preloader, Radio, Toggle } from 'konsta/react';
 import { useAuth } from '../hooks/useAuth';
 import { useGroup } from '../hooks/useGroup';
 import { leaveGroup, rotateInvite, updateGroup } from '../lib/api';
@@ -8,6 +8,13 @@ import { formatPaise } from '../lib/money';
 import { useTheme } from '../lib/platform';
 import { Avatar } from '../components/Avatar';
 import { cheer } from '../lib/cheer';
+
+const REMINDER_OPTIONS: { days: 0 | 1 | 3 | 7; label: string }[] = [
+  { days: 1, label: 'Daily until settled' },
+  { days: 3, label: 'Every 3 days (recommended)' },
+  { days: 7, label: 'Weekly' },
+  { days: 0, label: 'Off' },
+];
 
 export function GroupSettingsPage() {
   const { groupId } = useParams();
@@ -72,6 +79,35 @@ export function GroupSettingsPage() {
         />
       </List>
       <BlockFooter>Combines debts so the group settles with the fewest payments. Balances stay exactly the same.</BlockFooter>
+
+      <BlockTitle>Settle-up reminders</BlockTitle>
+      <List strong inset>
+        {REMINDER_OPTIONS.map((o) => (
+          <ListItem
+            key={o.days}
+            label
+            title={o.label}
+            media={
+              <Radio
+                component="div"
+                checked={(group.reminder_days ?? 3) === o.days}
+                onChange={async () => {
+                  await updateGroup(group.id, { reminder_days: o.days });
+                  void refresh();
+                }}
+              />
+            }
+            onClick={async () => {
+              await updateGroup(group.id, { reminder_days: o.days });
+              void refresh();
+            }}
+          />
+        ))}
+      </List>
+      <BlockFooter>
+        Split sends a friendly push to anyone who owes money, with a one-tap UPI link, so nobody has to chase anyone. Reminders come from Split,
+        never from a person, and stop as soon as they’re settled.
+      </BlockFooter>
 
       <BlockTitle>Invite friends</BlockTitle>
       <List strong inset>

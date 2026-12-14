@@ -190,3 +190,31 @@ describe('extractUpiId', () => {
     expect(validUpi('a'.repeat(256) + '@ybl')).toBe(false);
   });
 });
+
+import { receiptTitle } from '../lib/receiptTitle';
+import { normalizeCategory } from '../types';
+
+describe('receipt titles and categories', () => {
+  it('names fuel bills with the pump and place', () => {
+    expect(receiptTitle({ merchant: 'HP Petrol Pump', location: 'Mapusa', category: 'fuel' })).toBe('Fuel · HP Petrol Pump, Mapusa');
+    expect(receiptTitle({ merchant: null, location: null, category: 'fuel' })).toBe('Fuel');
+  });
+  it('uses the restaurant name and skips a repeated town', () => {
+    expect(receiptTitle({ merchant: 'Ritz Classic', location: 'Panaji', category: 'food' })).toBe('Ritz Classic, Panaji');
+    expect(receiptTitle({ merchant: 'Cafe Mapusa', location: 'Mapusa', category: 'food' })).toBe('Cafe Mapusa');
+  });
+  it('maps old categories onto the new list', () => {
+    expect(normalizeCategory('transport')).toBe('fuel');
+    expect(normalizeCategory('rent')).toBe('stay');
+    expect(normalizeCategory('entertainment')).toBe('general');
+    expect(normalizeCategory('food')).toBe('food');
+  });
+});
+
+describe('percent rounding', () => {
+  it('accepts thirds that add to 99.99% and still splits the full amount', () => {
+    const r = computeSplits({ type: 'percent', total: 100000, participants: ['a', 'b', 'c'], values: { a: 33.33, b: 33.33, c: 33.33 } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.splits.reduce((s, x) => s + x.owed_paise, 0)).toBe(100000);
+  });
+});

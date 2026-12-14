@@ -13,6 +13,8 @@ export interface Group {
   name: string;
   invite_code: string;
   simplify_debts: boolean;
+  reminder_days: 0 | 1 | 3 | 7;
+  last_nudge_at: string | null;
   created_by: string;
   created_at: string;
 }
@@ -78,6 +80,7 @@ export interface Transfer {
 
 export interface ParsedReceipt {
   merchant: string | null;
+  location: string | null;
   total_amount: number | null;
   date: string | null;
   category: string;
@@ -87,15 +90,26 @@ export interface ParsedReceipt {
 
 export const CATEGORIES: { id: string; label: string; emoji: string }[] = [
   { id: 'food', label: 'Food & drink', emoji: '🍽️' },
-  { id: 'groceries', label: 'Groceries', emoji: '🛒' },
-  { id: 'transport', label: 'Transport', emoji: '🚕' },
-  { id: 'travel', label: 'Travel', emoji: '✈️' },
-  { id: 'rent', label: 'Rent', emoji: '🏠' },
-  { id: 'utilities', label: 'Utilities', emoji: '💡' },
-  { id: 'entertainment', label: 'Entertainment', emoji: '🎬' },
+  { id: 'fuel', label: 'Fuel', emoji: '⛽' },
+  { id: 'stay', label: 'Stay / Airbnb', emoji: '🏡' },
+  { id: 'groceries', label: 'Groceries & liquor', emoji: '🍾' },
   { id: 'shopping', label: 'Shopping', emoji: '🛍️' },
   { id: 'health', label: 'Health', emoji: '💊' },
-  { id: 'general', label: 'General', emoji: '🧾' },
+  { id: 'general', label: 'General / misc', emoji: '🧾' },
 ];
 
-export const categoryEmoji = (id: string) => CATEGORIES.find((c) => c.id === id)?.emoji ?? '🧾';
+/** Older category ids, mapped onto the current list. */
+export const LEGACY_CATEGORY: Record<string, string> = {
+  transport: 'fuel',
+  travel: 'fuel',
+  rent: 'stay',
+  utilities: 'general',
+  entertainment: 'general',
+};
+
+export const normalizeCategory = (id: string | null | undefined) => {
+  const c = LEGACY_CATEGORY[id ?? ''] ?? id ?? 'general';
+  return CATEGORIES.some((x) => x.id === c) ? c : 'general';
+};
+
+export const categoryEmoji = (id: string) => CATEGORIES.find((c) => c.id === normalizeCategory(id))?.emoji ?? '🧾';

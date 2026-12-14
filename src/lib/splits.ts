@@ -41,7 +41,8 @@ export function computeSplits(input: SplitInput): SplitResult {
       const bp = participants.map((u) => Math.round((values[u] ?? 0) * 100));
       if (bp.some((v) => v < 0)) return { ok: false, error: 'Percentages must be positive' };
       const sum = bp.reduce((a, b) => a + b, 0);
-      if (sum !== 10000) return { ok: false, error: `Percentages add up to ${sum / 100}%, not 100%` };
+      // Allow the 0.01% left over by thirds (33.33 × 3 = 99.99); amounts are still allocated exactly.
+      if (Math.abs(sum - 10000) > 2) return { ok: false, error: `Percentages add up to ${sum / 100}%, not 100%` };
       return build(allocate(total, bp), (u) => values[u] ?? 0);
     }
 
