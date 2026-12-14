@@ -15,6 +15,7 @@ import { IconCamera, IconClose, IconPlus, IconSettings, IconSparkle } from '../c
 import { SwipeSheet } from '../components/SwipeSheet';
 import { ZoomImage } from '../components/ZoomImage';
 import { categoryEmoji, type Expense, type Settlement } from '../types';
+import { cheer } from '../lib/cheer';
 
 type FeedItem = { kind: 'expense'; e: Expense; at: string } | { kind: 'settlement'; s: Settlement; at: string };
 
@@ -228,7 +229,7 @@ export function GroupPage() {
               strong
               className="text-red-500"
               onClick={async () => {
-                if (openSettlement) await deleteSettlement(openSettlement.id).catch((e) => alert(e.message));
+                if (openSettlement) await deleteSettlement(openSettlement.id).then(() => cheer('delete'), (e) => alert(e.message));
                 setOpenSettlement(null);
               }}
             >
@@ -357,7 +358,7 @@ function ExpenseSheet({
               strong
               className="text-red-500"
               onClick={async () => {
-                if (e) await deleteExpense(e).catch((err) => alert(err.message));
+                if (e) await deleteExpense(e).then(() => cheer('delete'), (err) => alert(err.message));
                 setConfirm(false);
                 onClose();
               }}

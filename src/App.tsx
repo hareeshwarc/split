@@ -16,6 +16,7 @@ import { JoinPage } from './pages/Join';
 import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { ImportPage } from './pages/Import';
+import { CheerToast } from './components/CheerToast';
 
 export function AppShell() {
   const theme = useTheme();
@@ -30,6 +31,7 @@ export function AppShell() {
   return (
     <KonstaApp theme={theme} dark safeAreas className="page-bg">
       <Routed />
+      <CheerToast />
     </KonstaApp>
   );
 }

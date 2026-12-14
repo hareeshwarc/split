@@ -10,6 +10,7 @@ import { haptic, useTheme } from '../lib/platform';
 import { upiLink } from '../lib/upi';
 import { Avatar, firstName } from '../components/Avatar';
 import type { Settlement, Transfer } from '../types';
+import { cheer } from '../lib/cheer';
 
 export function SettleUpPage() {
   const { groupId } = useParams();
@@ -45,6 +46,7 @@ export function SettleUpPage() {
         me,
       );
       haptic(20);
+      cheer('settle');
       setConfirm(null);
     } catch (e) {
       alert((e as Error).message);

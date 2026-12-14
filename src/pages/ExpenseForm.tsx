@@ -14,6 +14,7 @@ import { computeSplits } from '../lib/splits';
 import { Avatar, firstName } from '../components/Avatar';
 import { IconCamera, IconCheck } from '../components/Icons';
 import { CATEGORIES, type ReceiptItem, type SplitType } from '../types';
+import { cheer } from '../lib/cheer';
 
 const MODES: { id: SplitType; label: string }[] = [
   { id: 'equal', label: '=' },
@@ -150,6 +151,7 @@ export function ExpenseFormPage() {
         receipt_items: items.length ? items : null,
       });
       haptic(15);
+      cheer(editing ? 'edit' : 'expense');
       navigate(`/g/${groupId}`, { replace: true });
     } catch (e) {
       setToast((e as Error).message);

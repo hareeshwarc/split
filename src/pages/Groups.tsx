@@ -8,6 +8,7 @@ import { formatPaise } from '../lib/money';
 import { useTheme } from '../lib/platform';
 import { IconPlus } from '../components/Icons';
 import type { Group } from '../types';
+import { cheer } from '../lib/cheer';
 
 export function GroupsPage() {
   const { session } = useAuth();
@@ -32,6 +33,7 @@ export function GroupsPage() {
       const g = await createGroup(name.trim());
       setCreating(false);
       setName('');
+      cheer('group');
       navigate(`/g/${g.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -45,8 +47,7 @@ export function GroupsPage() {
       <BeachScene height={230} header>
         <div className="flex items-start justify-between px-5 pt-safe-4">
           <div>
-            <p className="goa-display text-[13px] font-semibold uppercase tracking-wider text-[#0b4f59]/70 dark:text-white/60">Susegad</p>
-            <h1 className="goa-display text-[34px] font-bold leading-tight text-[#0b4f59] dark:text-white">Groups</h1>
+            <h1 className="goa-display text-[34px] font-bold leading-tight text-[#0b4f59] pt-1 dark:text-white">Groups</h1>
           </div>
           {theme === 'ios' && (
             <button

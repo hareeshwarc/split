@@ -6,6 +6,7 @@ import { detectOS, isStandalone, setThemeChoice, useTheme, useThemeChoice, type 
 import { currentSubscription, disablePush, enablePush, pushSupported } from '../lib/push';
 import { isValidUpiId } from '../lib/upi';
 import { Avatar } from '../components/Avatar';
+import { cheer, cheersEnabled, setCheersEnabled } from '../lib/cheer';
 
 export function SettingsPage() {
   const { profile, session, refreshProfile, signOut } = useAuth();
@@ -26,6 +27,8 @@ export function SettingsPage() {
     currentSubscription().then((s) => setPush(!!s)).catch(() => {});
   }, []);
 
+  const [fun, setFun] = useState(cheersEnabled);
+
   const upiError = upi.trim() && !isValidUpiId(upi) ? 'Looks like name@bank' : undefined;
 
   const saveProfile = async () => {
@@ -34,6 +37,7 @@ export function SettingsPage() {
     await updateProfile(session.user.id, { name: name.trim() || profile?.name || '', upi_id: upi.trim() || null });
     await refreshProfile();
     setSaved('Saved');
+    cheer('profile');
     setTimeout(() => setSaved(null), 1500);
   };
 
@@ -46,6 +50,7 @@ export function SettingsPage() {
       } else {
         await enablePush();
         setPush(true);
+        cheer('push');
       }
     } catch (e) {
       setPushMsg((e as Error).message);
@@ -112,6 +117,25 @@ export function SettingsPage() {
         ))}
       </List>
       <BlockFooter>Split matches your phone’s design language. Override it here for testing.</BlockFooter>
+
+      <BlockTitle>Fun</BlockTitle>
+      <List strong inset>
+        <ListItem
+          title="Telugu & Kannada cheers"
+          subtitle={fun ? 'Keka! · Sakkath!' : 'Off'}
+          after={
+            <Toggle
+              checked={fun}
+              onChange={() => {
+                setCheersEnabled(!fun);
+                setFun(!fun);
+                if (!fun) setTimeout(() => cheer('profile'), 50);
+              }}
+            />
+          }
+        />
+      </List>
+      <BlockFooter>A little slang pops up when you add an expense, settle up, create a group and more.</BlockFooter>
 
       <List strong inset>
         <ListButton className="text-red-500" onClick={signOut}>Sign out</ListButton>

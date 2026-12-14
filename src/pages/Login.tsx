@@ -30,7 +30,7 @@ export function LoginPage({ title, subtitle }: { title?: string; subtitle?: stri
             Continue with Google
           </Button>
         </Block>
-        <p className="mt-4 text-sm text-[#3d5a5f]/70 dark:text-white/50">🌴 Susegad. We’ll do the maths.</p>
+        <p className="mt-4 text-sm text-[#3d5a5f]/70 dark:text-white/50">🌴 Relax, we’ll do the maths.</p>
         {iosBrowser && (
           <p className="mt-6 max-w-xs text-sm text-[#3d5a5f]/70 dark:text-white/50">
             Tip: tap <b>Share → Add to Home Screen</b> to install Split like an app and get notifications.

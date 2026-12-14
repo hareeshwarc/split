@@ -7,6 +7,7 @@ import { recordSettlement, saveExpense } from '../lib/api';
 import { formatPaise } from '../lib/money';
 import { useTheme } from '../lib/platform';
 import { buildImportPlan, parseSplitwiseCsv, type SplitwiseParse } from '../lib/splitwiseCsv';
+import { cheer } from '../lib/cheer';
 
 /** Client-side Splitwise CSV importer: nothing leaves the device until you confirm. */
 export function ImportPage() {
@@ -67,6 +68,7 @@ export function ImportPage() {
         await recordSettlement({ ...s, group_id: groupId, method: 'import' }, me, false);
         setProgress({ done: ++done, total });
       }
+      cheer('import');
       navigate(`/g/${groupId}`, { replace: true });
     } catch (e) {
       setError(`Stopped after ${done} of ${total}: ${(e as Error).message}`);

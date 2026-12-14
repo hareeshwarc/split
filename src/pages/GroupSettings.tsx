@@ -7,6 +7,7 @@ import { leaveGroup, rotateInvite, updateGroup } from '../lib/api';
 import { formatPaise } from '../lib/money';
 import { useTheme } from '../lib/platform';
 import { Avatar } from '../components/Avatar';
+import { cheer } from '../lib/cheer';
 
 export function GroupSettingsPage() {
   const { groupId } = useParams();
@@ -28,10 +29,11 @@ export function GroupSettingsPage() {
   const share = async () => {
     const text = `Join “${group.name}” on Split to share expenses: ${link}`;
     if (navigator.share) {
-      await navigator.share({ title: group.name, text, url: link }).catch(() => {});
+      await navigator.share({ title: group.name, text, url: link }).then(() => cheer('invite'), () => {});
     } else {
       await navigator.clipboard.writeText(link);
       setMsg('Invite link copied');
+      cheer('invite');
     }
   };
 
@@ -129,6 +131,7 @@ export function GroupSettingsPage() {
               className="text-red-500"
               onClick={async () => {
                 await leaveGroup(group.id, me);
+                cheer('leave');
                 navigate('/', { replace: true });
               }}
             >

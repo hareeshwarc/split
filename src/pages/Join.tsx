@@ -4,6 +4,7 @@ import { Block, Button, Page, Preloader } from 'konsta/react';
 import { useAuth } from '../hooks/useAuth';
 import { invitePreview, joinGroup } from '../lib/api';
 import { LoginPage } from './Login';
+import { cheer } from '../lib/cheer';
 
 /**
  * /join/:code — signed-out users sign in with Google (and come straight back here);
@@ -31,6 +32,7 @@ export function JoinPage() {
     setBusy(true);
     try {
       const gid = await joinGroup(code);
+      cheer('join');
       navigate(`/g/${gid}`, { replace: true });
     } catch (e) {
       setError((e as Error).message);
