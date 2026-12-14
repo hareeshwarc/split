@@ -47,11 +47,11 @@ export function ExpenseRow({
         e.expense_splits.length === 0 ? (
           <span className="text-sm">{formatPaise(e.amount_paise)}</span>
         ) : lent > 0 ? (
-          <span className="text-right text-xs leading-tight text-emerald-600 dark:text-emerald-400">
+          <span className="text-right text-xs leading-tight text-[#0e7f8e] dark:text-[#5fd3dd]">
             you lent<br /><b className="text-sm">{formatPaise(lent)}</b>
           </span>
         ) : owe > 0 ? (
-          <span className="text-right text-xs leading-tight text-orange-600 dark:text-orange-400">
+          <span className="text-right text-xs leading-tight text-[#e4572e] dark:text-[#ff8a5b]">
             you borrowed<br /><b className="text-sm">{formatPaise(owe)}</b>
           </span>
         ) : (

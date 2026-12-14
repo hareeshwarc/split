@@ -4,7 +4,8 @@ import { App as KonstaApp, Page, Preloader, Tabbar, TabbarLink } from 'konsta/re
 import { RETURN_KEY, useAuth } from './hooks/useAuth';
 import { haptic, useDarkMode, useTheme } from './lib/platform';
 import { isConfigured } from './lib/supabase';
-import { IconGroups, IconSearch, IconSettings } from './components/Icons';
+import { IconSearch, IconSettings } from './components/Icons';
+import { IconUmbrella } from './components/Beach';
 import { LoginPage } from './pages/Login';
 import { GroupsPage } from './pages/Groups';
 import { GroupPage } from './pages/Group';
@@ -22,7 +23,7 @@ export function AppShell() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    const color = dark ? '#000000' : theme === 'ios' ? '#F2F2F7' : '#FEF7FF';
+    const color = dark ? '#071A2C' : '#FFF4E0';
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
   }, [dark, theme]);
 
@@ -95,7 +96,7 @@ function AuthCallback({ onDone }: { onDone: (to: string) => void }) {
 }
 
 const TABS = [
-  { to: '/', label: 'Groups', Icon: IconGroups },
+  { to: '/', label: 'Groups', Icon: IconUmbrella },
   { to: '/search', label: 'Search', Icon: IconSearch },
   { to: '/settings', label: 'Settings', Icon: IconSettings },
 ];

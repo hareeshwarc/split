@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Block, BlockTitle, Button, Dialog, DialogButton, List, ListItem, Navbar, NavbarBackLink, Page, Preloader } from 'konsta/react';
+import { BeachVignette } from '../components/Beach';
 import { useAuth } from '../hooks/useAuth';
 import { useGroup } from '../hooks/useGroup';
 import { recordSettlement } from '../lib/api';
@@ -82,7 +83,13 @@ export function SettleUpPage() {
         left={<NavbarBackLink showText={theme === 'ios'} text="Back" onClick={() => navigate(-1)} />}
         bgClassName={theme === 'ios' ? 'ios-blur' : undefined}
       />
-      {debts.length === 0 && <Block className="text-center text-lg opacity-70">🎉 Everyone is settled up</Block>}
+      {debts.length === 0 && (
+        <Block className="text-center">
+          <BeachVignette size={180} variant="hammock" />
+          <p className="goa-display mt-4 text-xl font-semibold">Everyone is settled up</p>
+          <p className="mt-1 opacity-70">Nothing to do but relax in the hammock. 🌴</p>
+        </Block>
+      )}
       {data.group.simplify_debts && debts.length > 0 && (
         <Block className="text-sm opacity-60">Debts are simplified to the fewest payments. Turn this off in group settings.</Block>
       )}

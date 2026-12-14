@@ -9,6 +9,7 @@ import { deleteExpense, deleteSettlement, searchExpenses, signedReceiptUrl } fro
 import { formatPaise } from '../lib/money';
 import { haptic, useTheme } from '../lib/platform';
 import { firstName } from '../components/Avatar';
+import { BeachScene, BeachVignette, GroupTile, SunsetDecor } from '../components/Beach';
 import { ExpenseRow } from '../components/ExpenseRow';
 import { IconCamera, IconClose, IconPlus, IconSettings, IconSparkle } from '../components/Icons';
 import { SwipeSheet } from '../components/SwipeSheet';
@@ -102,9 +103,22 @@ export function GroupPage() {
         </>
       ) : (
         <>
+          <BeachScene height={120} className="-mt-px">
+            <div className="flex h-full items-start gap-3 px-4 pt-3">
+              <GroupTile seed={group.id} size={44} />
+              <div className="min-w-0 pt-0.5">
+                <div className="goa-display truncate text-lg font-bold text-[#0b4f59] dark:text-white">{group.name}</div>
+                <div className="text-xs font-medium text-[#0b4f59]/70 dark:text-white/60">
+                  {data.members.map((m) => name(m.user_id)).slice(0, 4).join(', ')}
+                  {data.members.length > 4 ? ` +${data.members.length - 4}` : ''}
+                </div>
+              </div>
+            </div>
+          </BeachScene>
+
           {/* Natural-language quick add */}
           <form
-            className="chrome mx-4 mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-sm dark:bg-neutral-900 material:rounded-full material:bg-md-light-surface-container-high material:shadow-none dark:material:bg-md-dark-surface-container-high"
+            className="goa-lagoon chrome relative z-10 mx-4 -mt-6 flex items-center gap-2 rounded-2xl px-3 py-2 material:rounded-full"
             onSubmit={(e) => {
               e.preventDefault();
               if (quick.trim()) addExpense({ quick: quick.trim() });
@@ -136,29 +150,34 @@ export function GroupPage() {
           </form>
 
           {/* Balances */}
-          <Block strong inset className="mt-4">
-            <div className="flex items-center justify-between gap-3">
+          <div className="goa-sunset mx-4 mt-4 rounded-3xl px-5 py-4">
+            <div className="relative z-10 flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm opacity-60">Your balance</div>
-                <div className={`tabular text-xl font-semibold ${myNet > 0 ? 'text-emerald-600 dark:text-emerald-400' : myNet < 0 ? 'text-orange-600 dark:text-orange-400' : ''}`}>
-                  {myNet === 0 ? 'Settled up' : myNet > 0 ? `You are owed ${formatPaise(myNet)}` : `You owe ${formatPaise(-myNet)}`}
+                <div className="text-sm font-medium text-white/85">Your balance</div>
+                <div className="goa-display tabular text-[22px] font-bold leading-tight">
+                  {myNet === 0 ? 'Settled up 🌅' : myNet > 0 ? `You are owed ${formatPaise(myNet)}` : `You owe ${formatPaise(-myNet)}`}
                 </div>
               </div>
-              <Button inline rounded tonal className="shrink-0" disabled={debts.length === 0} onClick={() => navigate(`/g/${group.id}/settle`)}>
+              <button
+                className="shrink-0 rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-[#e4572e] shadow-sm active:opacity-70 disabled:opacity-50"
+                disabled={debts.length === 0}
+                onClick={() => navigate(`/g/${group.id}/settle`)}
+              >
                 Settle up
-              </Button>
+              </button>
             </div>
             {myDebts.length > 0 && (
-              <ul className="tabular mt-3 space-y-1 text-[15px]">
+              <ul className="tabular relative z-10 mt-3 space-y-1 text-[15px] text-white/95">
                 {myDebts.map((d) => (
                   <li key={d.from + d.to}>
                     {d.from === me ? <>You owe <b>{name(d.to)}</b></> : <><b>{name(d.from)}</b> owes you</>}{' '}
-                    <b className={d.from === me ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'}>{formatPaise(d.amount)}</b>
+                    <b>{formatPaise(d.amount)}</b>
                   </li>
                 ))}
               </ul>
             )}
-          </Block>
+            <SunsetDecor />
+          </div>
 
           {/* Filter chips */}
           <div className="chip-row chrome flex gap-2 overflow-x-auto px-4 pt-2">
@@ -167,8 +186,11 @@ export function GroupPage() {
           </div>
 
           {feed.length === 0 ? (
-            <Block className="text-center opacity-60">
-              {filter === 'receipts' ? 'No receipts yet. Tap the camera to scan one.' : 'No expenses yet. Add the first one!'}
+            <Block className="text-center">
+              <BeachVignette size={150} variant={filter === 'receipts' ? 'island' : 'hammock'} />
+              <p className="mt-3 opacity-70">
+                {filter === 'receipts' ? 'No receipts yet. Tap the camera to scan one.' : 'No expenses yet. Add the first one — feni’s on you.'}
+              </p>
             </Block>
           ) : filter === 'receipts' ? (
             <ReceiptGrid expenses={feed.flatMap((f) => (f.kind === 'expense' ? [f.e] : []))} onOpen={setOpenExpense} />

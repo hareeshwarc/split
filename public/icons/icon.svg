@@ -1,6 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0A84FF"/>
-  <g fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M176 160h176M176 224h176M240 160c64 0 64 128 0 128h-64l128 96"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb547"/>
+      <stop offset="0.55" stop-color="#f2643f"/>
+      <stop offset="1" stop-color="#d9487a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2bb3c0"/>
+      <stop offset="1" stop-color="#0e7f8e"/>
+    </linearGradient>
+    <clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <circle cx="256" cy="330" r="130" fill="#ffe08a" opacity="0.95"/>
+    <rect y="350" width="512" height="162" fill="url(#sea)"/>
+    <path d="M0 372 q32 -14 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 V398 H0Z" fill="#fff" opacity="0.35"/>
+    <path d="M0 422 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 V446 H0Z" fill="#fff" opacity="0.25"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M184 120h152M184 178h152M240 120c60 0 60 116 0 116h-56l118 88"/>
   </g>
 </svg>
