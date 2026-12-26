@@ -9,7 +9,9 @@ export function initials(name: string) {
 
 export function firstName(u: Pick<User, 'name'> | undefined | null, meId?: string, id?: string) {
   if (id && meId && id === meId) return 'You';
-  return u?.name?.split(/\s+/)[0] || 'Former member';
+  const words = u?.name?.trim().split(/\s+/) ?? [];
+  // Skip a leading initial: "P Saiprakash" → "Saiprakash".
+  return words.find((w) => w.replace(/\./g, '').length > 1) || words[0] || 'Former member';
 }
 
 export function Avatar({ user, size = 36 }: { user?: Pick<User, 'id' | 'name' | 'avatar_url'> | null; size?: number }) {

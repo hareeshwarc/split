@@ -12,6 +12,7 @@ import { GroupPage } from './pages/Group';
 import { ExpenseFormPage } from './pages/ExpenseForm';
 import { SettleUpPage } from './pages/SettleUp';
 import { GroupSettingsPage } from './pages/GroupSettings';
+import { ReportPage } from './pages/Report';
 import { JoinPage } from './pages/Join';
 import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
@@ -77,6 +78,7 @@ function Routed() {
           <Route path="/g/:groupId/add" element={<ExpenseFormPage />} />
           <Route path="/g/:groupId/e/:expenseId/edit" element={<ExpenseFormPage />} />
           <Route path="/g/:groupId/settle" element={<SettleUpPage />} />
+          <Route path="/g/:groupId/report" element={<ReportPage />} />
           <Route path="/g/:groupId/settings" element={<GroupSettingsPage />} />
           <Route path="/g/:groupId/import" element={<ImportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

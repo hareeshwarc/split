@@ -92,7 +92,7 @@ export interface ImportPlan {
 }
 
 const CATEGORY_MAP: [RegExp, string][] = [
-  [/liquor|alcohol|wine|beer/i, 'groceries'],
+  [/liquor|alcohol|wine|beer/i, 'drinks'],
   [/dining|food|restaurant|drink/i, 'food'],
   [/grocer/i, 'groceries'],
   [/fuel|gas|petrol|diesel|car|parking|taxi|transport/i, 'fuel'],

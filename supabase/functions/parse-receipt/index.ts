@@ -6,7 +6,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders, json } from '../_shared/cors.ts';
 
 const MAX_BASE64_BYTES = 2_000_000; // ~1.5 MB image after decoding; client sends ~150–300 KB
-const CATEGORIES = ['food', 'fuel', 'stay', 'groceries', 'shopping', 'health', 'general'];
+const CATEGORIES = ['food', 'drinks', 'fuel', 'stay', 'groceries', 'shopping', 'health', 'general'];
 
 const responseSchema = {
   type: 'OBJECT',
@@ -36,8 +36,9 @@ const responseSchema = {
 const PROMPT = `You are a receipt parser for an Indian expense-splitting app.
 Extract the merchant name, the final payable total (after GST, service charge, round-off), the bill date,
 a short location (locality/town), a category, every purchased line item with its line total, and the full raw text.
-Categories: food = restaurants, cafes, bars, shacks; fuel = petrol/diesel/CNG pumps and fuel stations;
-stay = hotels, Airbnb, homestays, villas; groceries = supermarkets, kirana, wine/liquor shops;
+Categories: food = restaurants, cafes, shacks;
+drinks = bars, pubs, wine/liquor shops, or bills that are mostly alcohol; fuel = petrol/diesel/CNG pumps and fuel stations;
+stay = hotels, Airbnb, homestays, villas; groceries = supermarkets, kirana;
 shopping, health (pharmacy/clinic), general = anything else.
 Amounts are in Indian Rupees; return plain numbers without currency symbols or commas.
 Do not include tax, service charge, discount or round-off rows as line items.

@@ -170,6 +170,21 @@ export function GroupPage() {
             <SunsetDecor />
           </div>
 
+          {data.expenses.length > 0 && (
+            <button
+              type="button"
+              className="goa-lagoon chrome mx-4 mt-3 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl px-4 py-3 text-left active:opacity-70"
+              onClick={() => navigate(`/g/${group.id}/report`)}
+            >
+              <span className="text-2xl">📊</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">Trip report</span>
+                <span className="block text-sm opacity-60">Spend by person and category</span>
+              </span>
+              <span className="tabular font-semibold">{formatPaise(data.expenses.reduce((s, e) => s + e.amount_paise, 0))}</span>
+            </button>
+          )}
+
           <NotifyPrompt />
 
           {/* Filter chips */}

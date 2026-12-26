@@ -89,10 +89,11 @@ export interface ParsedReceipt {
 }
 
 export const CATEGORIES: { id: string; label: string; emoji: string }[] = [
-  { id: 'food', label: 'Food & drink', emoji: '🍽️' },
+  { id: 'food', label: 'Food', emoji: '🍽️' },
+  { id: 'drinks', label: 'Drinks & liquor', emoji: '🍻' },
   { id: 'fuel', label: 'Fuel', emoji: '⛽' },
   { id: 'stay', label: 'Stay / Airbnb', emoji: '🏡' },
-  { id: 'groceries', label: 'Groceries & liquor', emoji: '🍾' },
+  { id: 'groceries', label: 'Groceries', emoji: '🛒' },
   { id: 'shopping', label: 'Shopping', emoji: '🛍️' },
   { id: 'health', label: 'Health', emoji: '💊' },
   { id: 'general', label: 'General / misc', emoji: '🧾' },
